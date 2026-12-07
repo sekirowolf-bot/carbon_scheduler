@@ -1,0 +1,159 @@
+networks:
+  carbon-net:
+    driver: bridge
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - carbon-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  edge-south-india:
+    build: .
+    working_dir: /app/edge-nodes
+    environment:
+      - NODE_ID=edge-south-india
+      - REGION=IN-SO
+      - CARBON_ZONE=IN-SO
+      - NODE_PORT=8001
+      - GPU_COUNT=2
+      - CPU_CORES=8
+      - MEMORY_GB=32
+    command: ["uvicorn", "node_agent:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    networks:
+      - carbon-net
+
+  edge-denmark:
+    build: .
+    working_dir: /app/edge-nodes
+    environment:
+      - NODE_ID=edge-denmark
+      - REGION=DK-DK1
+      - CARBON_ZONE=DK-DK1
+      - NODE_PORT=8002
+      - GPU_COUNT=4
+      - CPU_CORES=16
+      - MEMORY_GB=64
+    command: ["uvicorn", "node_agent:app", "--host", "0.0.0.0", "--port", "8002"]
+    ports:
+      - "8002:8002"
+    networks:
+      - carbon-net
+
+  edge-iceland:
+    build: .
+    working_dir: /app/edge-nodes
+    environment:
+      - NODE_ID=edge-iceland
+      - REGION=IS
+      - CARBON_ZONE=IS
+      - NODE_PORT=8003
+      - GPU_COUNT=2
+      - CPU_CORES=8
+      - MEMORY_GB=32
+    command: ["uvicorn", "node_agent:app", "--host", "0.0.0.0", "--port", "8003"]
+    ports:
+      - "8003:8003"
+    networks:
+      - carbon-net
+
+  edge-germany:
+    build: .
+    working_dir: /app/edge-nodes
+    environment:
+      - NODE_ID=edge-germany
+      - REGION=DE
+      - CARBON_ZONE=DE
+      - NODE_PORT=8004
+      - GPU_COUNT=4
+      - CPU_CORES=16
+      - MEMORY_GB=64
+    command: ["uvicorn", "node_agent:app", "--host", "0.0.0.0", "--port", "8004"]
+    ports:
+      - "8004:8004"
+    networks:
+      - carbon-net
+
+  node-monitor:
+    build: .
+    working_dir: /app/services/node-monitor
+    command: ["python", "main.py"]
+    environment:
+      - REDIS_HOST=redis
+      - NODE_HOST_FROM_ID=1
+    ports:
+      - "9090:9090"
+    networks:
+      - carbon-net
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  scheduler:
+    build: .
+    working_dir: /app/services
+    command: ["python", "-m", "scheduler.main"]
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    networks:
+      - carbon-net
+    depends_on:
+      redis:
+        condition: service_healthy
+      node-monitor:
+        condition: service_started
+
+  job-api:
+    build: .
+    working_dir: /app/services/job-api
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    networks:
+      - carbon-net
+    depends_on:
+      redis:
+        condition: service_healthy
+      scheduler:
+        condition: service_started
+
+  carbon-forecaster:
+    build: .
+    working_dir: /app/services/carbon-forecaster
+    command: ["uvicorn", "predict:app", "--host", "0.0.0.0", "--port", "8005"]
+    ports:
+      - "8005:8005"
+    networks:
+      - carbon-net
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - carbon-net
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./dashboard/grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - carbon-net
+    depends_on:
+      - prometheus

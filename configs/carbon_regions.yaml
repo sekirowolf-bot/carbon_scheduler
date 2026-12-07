@@ -1,0 +1,33 @@
+carbon_api:
+  primary_provider: electricity_maps
+  api_base_url: https://api.electricitymap.org/v3
+  api_key: ${ELECTRICITY_MAPS_API_KEY}
+  cache_ttl_seconds: 300
+  forecast_refresh_seconds: 3600
+  fallback_provider: static
+
+regions:
+  IN-SO:
+    label: South India
+    primary_source: coal+solar
+    static_carbon_intensity: 620
+    static_renewable_pct: 18.5
+    timezone: Asia/Kolkata
+  DK-DK1:
+    label: Denmark (West)
+    primary_source: wind
+    static_carbon_intensity: 120
+    static_renewable_pct: 72.0
+    timezone: Europe/Copenhagen
+  IS:
+    label: Iceland
+    primary_source: geothermal
+    static_carbon_intensity: 18
+    static_renewable_pct: 99.9
+    timezone: Atlantic/Reykjavik
+  DE:
+    label: Germany
+    primary_source: mixed
+    static_carbon_intensity: 350
+    static_renewable_pct: 45.0
+    timezone: Europe/Berlin

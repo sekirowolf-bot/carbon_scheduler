@@ -1,0 +1,69 @@
+nodes:
+  - id: edge-south-india
+    node_id: edge-south-india
+    region: IN-SO
+    location: Chennai, India
+    carbon_zone: IN-SO
+    hardware:
+      gpu: NVIDIA T4
+      gpu_count: 2
+      cpu_cores: 8
+      memory_gb: 32
+      storage_gb: 500
+    network:
+      bandwidth_mbps: 1000
+      latency_ms: 5
+    cost_per_gpu_hour: 0.35
+    endpoint: http://localhost:8001
+
+  - id: edge-denmark
+    node_id: edge-denmark
+    region: DK-DK1
+    location: Denmark
+    carbon_zone: DK-DK1
+    hardware:
+      gpu: NVIDIA A100
+      gpu_count: 4
+      cpu_cores: 16
+      memory_gb: 64
+      storage_gb: 1000
+    network:
+      bandwidth_mbps: 10000
+      latency_ms: 10
+    cost_per_gpu_hour: 1.20
+    endpoint: http://localhost:8002
+
+  - id: edge-iceland
+    node_id: edge-iceland
+    region: IS
+    location: Iceland
+    carbon_zone: IS
+    hardware:
+      gpu: NVIDIA T4
+      gpu_count: 2
+      cpu_cores: 8
+      memory_gb: 32
+      storage_gb: 500
+    network:
+      bandwidth_mbps: 1000
+      latency_ms: 15
+    cost_per_gpu_hour: 0.50
+    endpoint: http://localhost:8003
+
+  - id: edge-germany
+    node_id: edge-germany
+    region: DE
+    location: Germany
+    carbon_zone: DE
+    hardware:
+      gpu: NVIDIA A100
+      gpu_count: 4
+      cpu_cores: 16
+      memory_gb: 64
+      storage_gb: 1000
+    network:
+      bandwidth_mbps: 10000
+      latency_ms: 8
+    cost_per_gpu_hour: 1.50
+    endpoint: http://localhost:8004
+

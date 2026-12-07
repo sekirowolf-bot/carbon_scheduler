@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'node-monitor'
+    static_configs:
+      - targets: ['node-monitor:9090']
+  - job_name: 'edge-south-india'
+    static_configs:
+      - targets: ['edge-south-india:8001']
+    metrics_path: /metrics
+  - job_name: 'edge-denmark'
+    static_configs:
+      - targets: ['edge-denmark:8002']
+    metrics_path: /metrics
+  - job_name: 'edge-iceland'
+    static_configs:
+      - targets: ['edge-iceland:8003']
+    metrics_path: /metrics
+  - job_name: 'edge-germany'
+    static_configs:
+      - targets: ['edge-germany:8004']
+    metrics_path: /metrics

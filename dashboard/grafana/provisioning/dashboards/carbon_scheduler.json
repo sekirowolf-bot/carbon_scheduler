@@ -1,0 +1,77 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Total Carbon Saved (g)",
+      "id": 1,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum(scheduler_total_carbon_saved_grams_total) or vector(0)" }]
+    },
+    {
+      "type": "stat",
+      "title": "Active Jobs",
+      "id": 2,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum(edge_node_jobs_running) or vector(0)" }]
+    },
+    {
+      "type": "stat",
+      "title": "Healthy Nodes",
+      "id": 3,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum(edge_node_health) or vector(0)" }]
+    },
+    {
+      "type": "stat",
+      "title": "Avg Carbon Intensity (gCO2/kWh)",
+      "id": 4,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "avg(edge_node_carbon_intensity)" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Carbon Intensity per Node",
+      "id": 5,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 4 },
+      "targets": [{ "refId": "A", "expr": "edge_node_carbon_intensity", "legendFormat": "{{node_id}} ({{region}})" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Running Jobs per Node",
+      "id": 6,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [{ "refId": "A", "expr": "sum by (node_id) (edge_node_jobs_running)", "legendFormat": "{{node_id}}" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "GPU Utilization per Node",
+      "id": 7,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [{ "refId": "A", "expr": "edge_node_gpu_utilization", "legendFormat": "{{node_id}}" }]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Carbon Scheduler",
+  "uid": "carbon-scheduler",
+  "version": 2
+}

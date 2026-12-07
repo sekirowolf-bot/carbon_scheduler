@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon-Aware ML Scheduler</title>
+    <meta name="description" content="Dashboard for the Carbon-Aware ML Workload Scheduler">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-titles">
+            <h1>Carbon-Aware ML Scheduler</h1>
+            <p class="subtitle">Intelligent workload distribution for minimal carbon footprint</p>
+        </div>
+        <div class="clock-container" id="live-clock">--:--:--</div>
+    </header>
+
+    <main class="dashboard">
+        <!-- Stats Bar -->
+        <section class="stats-bar">
+            <div class="stat-card clickable" id="card-total-jobs" title="Click to view running & active jobs">
+                <span class="stat-icon">📊</span>
+                <div class="stat-content">
+                    <div class="stat-value-row">
+                        <span class="stat-value" id="stat-total-jobs">0</span>
+                        <span class="badge-live-pulse" id="badge-running-count">0 running</span>
+                    </div>
+                    <span class="stat-label">Total Jobs (Click to view)</span>
+                </div>
+            </div>
+            <div class="stat-card accent-green">
+                <span class="stat-icon">🌱</span>
+                <div class="stat-content">
+                    <span class="stat-value" id="stat-carbon-saved">0g</span>
+                    <span class="stat-label">Carbon Saved</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🖥️</span>
+                <div class="stat-content">
+                    <span class="stat-value" id="stat-active-nodes">0</span>
+                    <span class="stat-label">Active Nodes</span>
+                </div>
+            </div>
+            <div class="stat-card accent-blue">
+                <span class="stat-icon">📉</span>
+                <div class="stat-content">
+                    <span class="stat-value" id="stat-avg-reduction">0%</span>
+                    <span class="stat-label">Avg Carbon Reduction</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Grid -->
+        <section class="main-grid">
+            <!-- Left Column -->
+            <div class="column left-column">
+                <div class="panel">
+                    <h2>Node Status</h2>
+                    <div class="node-grid" id="node-container">
+                        <!-- Node cards injected via JS -->
+                    </div>
+                </div>
+
+                <div class="panel chart-panel">
+                    <h2>Carbon Intensity (Live)</h2>
+                    <div class="chart-container">
+                        <canvas id="carbonChart" width="800" height="300"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="color-box IN-SO"></span>IN-SO</span>
+                        <span class="legend-item"><span class="color-box DK-DK1"></span>DK-DK1</span>
+                        <span class="legend-item"><span class="color-box IS"></span>IS</span>
+                        <span class="legend-item"><span class="color-box DE"></span>DE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="column right-column">
+                <div class="panel">
+                    <h2>Submit Job</h2>
+                    <form id="job-form" class="job-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="job_type">Job Type</label>
+                                <select id="job_type" required>
+                                    <option value="training">Training</option>
+                                    <option value="inference">Inference</option>
+                                    <option value="finetuning">Fine-tuning</option>
+                                    <option value="preprocessing">Data Preprocessing</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="model_name">Model Name</label>
+                                <input type="text" id="model_name" placeholder="e.g. BERT-base, ResNet-50, GPT-2" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="model_size_gb">Size (GB)</label>
+                                <input type="number" id="model_size_gb" step="0.1" value="0.5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="urgency">Urgency</label>
+                                <select id="urgency" required>
+                                    <option value="batch">Batch (Flexible)</option>
+                                    <option value="interactive">Interactive</option>
+                                    <option value="realtime">Real-Time (Urgent)</option>
+                                    <option value="background">Background (High Deferability)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="deadline_hours">Deadline (Hrs)</label>
+                                <input type="number" id="deadline_hours" step="0.5" value="24" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="estimated_duration_hours">Est. Duration (Hrs)</label>
+                                <input type="number" id="estimated_duration_hours" step="0.5" value="4" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="gpu_requirements">GPU Type</label>
+                                <select id="gpu_requirements">
+                                    <option value="T4">NVIDIA T4</option>
+                                    <option value="A100">NVIDIA A100</option>
+                                    <option value="any">Any Available</option>
+                                </select>
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="supports_checkpoint" checked>
+                                    Supports Checkpointing
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit">Submit Job to Scheduler</button>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header-row">
+                        <h2>Job Queue</h2>
+                        <span class="sub-link" id="btn-view-all-jobs">View Details &rarr;</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="job-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Type</th>
+                                    <th>Model</th>
+                                    <th>Status</th>
+                                    <th>Node</th>
+                                    <th>Saved</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="job-table-body">
+                                <!-- Job rows injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel log-panel">
+                    <h2>Scheduling Log</h2>
+                    <div class="log-container" id="scheduling-log">
+                        <!-- Log entries injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Running Jobs Inspector Modal -->
+    <div class="modal-overlay" id="job-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <h2 id="modal-title">Active ML Workloads</h2>
+                    <p class="modal-subtitle">Real-time telemetry, resource allocation, and carbon metrics</p>
+                </div>
+                <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+            </div>
+            
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-filter="all">All Jobs (<span id="tab-count-all">0</span>)</button>
+                <button class="tab-btn" data-filter="running">Running (<span id="tab-count-running">0</span>)</button>
+                <button class="tab-btn" data-filter="completed">Completed (<span id="tab-count-completed">0</span>)</button>
+                <button class="tab-btn" data-filter="pending">Pending/Deferred (<span id="tab-count-pending">0</span>)</button>
+            </div>
+
+            <div class="modal-body" id="modal-jobs-container">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        Carbon-Aware ML Workload Scheduler &copy; 2026
+    </footer>
+
+    <div id="toast-container"></div>
+    <script src="app.js"></script>
+</body>
+</html>

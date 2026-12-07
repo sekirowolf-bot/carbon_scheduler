@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Environment & Secrets
+.env
+.env.*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+~$*.docx
+
+# Local Windows Redis binaries
+redis-local/
+redis.zip
+
+# Logs
+*.log

@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+redis
+celery
+pydantic
+httpx
+numpy
+pandas
+torch
+prometheus-client
+pyyaml
+gymnasium
+stable-baselines3
+python-dateutil
+APScheduler
+aiofiles
