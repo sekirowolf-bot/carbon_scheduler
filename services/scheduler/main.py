@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import yaml
 import redis.asyncio as redis
 
@@ -9,7 +9,7 @@ from .models import MLJob, EdgeNodeState, SchedulingDecision
 from .carbon_aggregator import CarbonSignalAggregator
 from .job_profiler import JobProfiler
 from .spatial_shifter import SpatialShifter
-from .temporal_shifter import TemporalShifter
+from .temporal_shifter import TemporalShifter, ResourceReservationTable
 from .migration_manager import MigrationManager
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -24,6 +24,8 @@ class CarbonAwareScheduler:
         self.job_profiler = JobProfiler()
         self.spatial_shifter = SpatialShifter()
         self.temporal_shifter = TemporalShifter()
+        self.reservation_table = ResourceReservationTable()
+        self._epoch = datetime.now(timezone.utc)
         
         # Load static nodes
         self.nodes = self._load_nodes()
@@ -67,7 +69,9 @@ class CarbonAwareScheduler:
                 EdgeNodeState(node_id="edge-germany", region="DE", carbon_intensity=350, renewable_pct=45, cpu_available=16, gpu_available=4, memory_available_gb=64, network_bandwidth_mbps=10000, health_status="healthy", cost_per_gpu_hour=1.50, endpoint="http://localhost:8004"),
             ]
 
-    async def schedule_job(self, job: MLJob) -> SchedulingDecision:
+    async def schedule_job(self, job: MLJob, current_time: datetime = None) -> SchedulingDecision:
+        now = current_time or datetime.now(timezone.utc)
+        base_slot = max(0, int((now - self._epoch).total_seconds() // 3600))
         profile = self.job_profiler.classify(job)
         carbon_data = await self.carbon_aggregator.get_all_regions()
         
@@ -79,7 +83,7 @@ class CarbonAwareScheduler:
                 job_id=job.job_id,
                 decision_type="defer",
                 target_node="none",
-                scheduled_start=datetime.now(timezone.utc),
+                scheduled_start=now,
                 carbon_intensity_at_decision=0.0,
                 estimated_carbon=0.0,
                 naive_carbon=0.0,
@@ -88,29 +92,69 @@ class CarbonAwareScheduler:
             
         target_node = next(n for n in self.nodes if n.node_id == target_node_id)
         current_intensity = carbon_data[target_node.region].current_intensity
+        power_kw = 0.3 * max(1, job.gpu_count_needed)
+        naive_carbon = current_intensity * power_kw * job.estimated_duration_hours
         
-        naive_carbon = current_intensity * 0.3 * job.estimated_duration_hours # 0.3 kW dummy power
-        
-        # Temporal Shifting
+        # Deadline-Aware & Reservation-Aware Temporal Shifting
         scheduled_start = None
         decision_type = "spatial_shift"
         reason = "Assigned to node with lowest viable cost function"
+        chosen_offset = 0
         
         if profile.can_temporally_shift:
             optimal_time = await self.temporal_shifter.find_optimal_time(
-                job, profile, target_node_id, target_node.region, self.carbon_aggregator
+                job,
+                profile,
+                target_node_id,
+                target_node.region,
+                self.carbon_aggregator,
+                current_time=now,
+                node=target_node,
+                reservation_table=self.reservation_table,
+                base_slot=base_slot,
             )
             if optimal_time:
                 scheduled_start = optimal_time
+                chosen_offset = max(0, int(round((optimal_time - now).total_seconds() / 3600.0)))
                 decision_type = "temporal_shift"
-                reason = "Deferred to greener window"
+                reason = "Deferred to greener feasible window with reserved capacity"
                 
         if not scheduled_start:
-            scheduled_start = datetime.now(timezone.utc)
+            scheduled_start = now
             decision_type = "immediate" if decision_type != "spatial_shift" else "spatial_shift"
-            
-        # Simplified estimated carbon (not exact for deferred, assuming current intensity for simplicity)
-        estimated_carbon = current_intensity * 0.3 * job.estimated_duration_hours
+            # If immediate slot is already reserved, find earliest feasible slot on target_node
+            while not self.reservation_table.can_reserve(
+                target_node,
+                base_slot + chosen_offset,
+                job.estimated_duration_hours,
+                job.gpu_count_needed,
+                job.memory_needed_gb,
+            ):
+                chosen_offset += 1
+                if chosen_offset > 48:
+                    break
+            if chosen_offset > 0:
+                scheduled_start = now + timedelta(hours=chosen_offset)
+                reason = "Queued to earliest feasible slot due to capacity reservation"
+
+        self.reservation_table.reserve(
+            job_id=job.job_id,
+            node=target_node,
+            start_slot=base_slot + chosen_offset,
+            duration_hours=job.estimated_duration_hours,
+            gpu_demand=job.gpu_count_needed,
+            ram_demand_gb=job.memory_needed_gb,
+        )
+
+        # Estimate carbon using forecast for deferred windows when available
+        est_intensity = current_intensity
+        if chosen_offset > 0:
+            fc = await self.carbon_aggregator.get_forecast(target_node.region, hours=24)
+            dur_slots = max(1, int(round(job.estimated_duration_hours)))
+            if fc and chosen_offset + dur_slots <= len(fc):
+                window = fc[chosen_offset : chosen_offset + dur_slots]
+                est_intensity = sum(window) / len(window)
+        estimated_carbon = est_intensity * power_kw * job.estimated_duration_hours
         
         decision = SchedulingDecision(
             job_id=job.job_id,

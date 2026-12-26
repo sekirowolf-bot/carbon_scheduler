@@ -1,0 +1,146 @@
+[
+  {
+    "w_carbon": 0.0,
+    "weights": [
+      0.0,
+      0.5,
+      0.5
+    ],
+    "strategy": "Spatial Shifting",
+    "carbon_kg_mean": 72.805,
+    "violation_rate_pct_mean": 0.17,
+    "cost_usd_mean": 776.14
+  },
+  {
+    "w_carbon": 0.0,
+    "weights": [
+      0.0,
+      0.5,
+      0.5
+    ],
+    "strategy": "Joint Spatio-Temporal",
+    "carbon_kg_mean": 72.885,
+    "violation_rate_pct_mean": 15.0,
+    "cost_usd_mean": 745.21
+  },
+  {
+    "w_carbon": 0.2,
+    "weights": [
+      0.2,
+      0.4,
+      0.4
+    ],
+    "strategy": "Spatial Shifting",
+    "carbon_kg_mean": 62.901,
+    "violation_rate_pct_mean": 0.17,
+    "cost_usd_mean": 675.81
+  },
+  {
+    "w_carbon": 0.2,
+    "weights": [
+      0.2,
+      0.4,
+      0.4
+    ],
+    "strategy": "Joint Spatio-Temporal",
+    "carbon_kg_mean": 63.298,
+    "violation_rate_pct_mean": 47.67,
+    "cost_usd_mean": 586.14
+  },
+  {
+    "w_carbon": 0.4,
+    "weights": [
+      0.4,
+      0.3,
+      0.3
+    ],
+    "strategy": "Spatial Shifting",
+    "carbon_kg_mean": 58.644,
+    "violation_rate_pct_mean": 0.17,
+    "cost_usd_mean": 677.96
+  },
+  {
+    "w_carbon": 0.4,
+    "weights": [
+      0.4,
+      0.3,
+      0.3
+    ],
+    "strategy": "Joint Spatio-Temporal",
+    "carbon_kg_mean": 55.981,
+    "violation_rate_pct_mean": 40.67,
+    "cost_usd_mean": 617.73
+  },
+  {
+    "w_carbon": 0.6,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "strategy": "Spatial Shifting",
+    "carbon_kg_mean": 45.35,
+    "violation_rate_pct_mean": 0.17,
+    "cost_usd_mean": 789.98
+  },
+  {
+    "w_carbon": 0.6,
+    "weights": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "strategy": "Joint Spatio-Temporal",
+    "carbon_kg_mean": 39.58,
+    "violation_rate_pct_mean": 34.33,
+    "cost_usd_mean": 709.13
+  },
+  {
+    "w_carbon": 0.8,
+    "weights": [
+      0.8,
+      0.1,
+      0.1
+    ],
+    "strategy": "Spatial Shifting",
+    "carbon_kg_mean": 45.35,
+    "violation_rate_pct_mean": 0.17,
+    "cost_usd_mean": 789.98
+  },
+  {
+    "w_carbon": 0.8,
+    "weights": [
+      0.8,
+      0.1,
+      0.1
+    ],
+    "strategy": "Joint Spatio-Temporal",
+    "carbon_kg_mean": 34.106,
+    "violation_rate_pct_mean": 43.67,
+    "cost_usd_mean": 763.97
+  },
+  {
+    "w_carbon": 1.0,
+    "weights": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "strategy": "Spatial Shifting",
+    "carbon_kg_mean": 45.35,
+    "violation_rate_pct_mean": 0.17,
+    "cost_usd_mean": 789.98
+  },
+  {
+    "w_carbon": 1.0,
+    "weights": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "strategy": "Joint Spatio-Temporal",
+    "carbon_kg_mean": 35.7,
+    "violation_rate_pct_mean": 39.33,
+    "cost_usd_mean": 772.66
+  }
+]

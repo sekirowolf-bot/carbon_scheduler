@@ -11,7 +11,8 @@ class SpatialShifter:
         job: MLJob, 
         profile: JobProfile, 
         nodes: List[EdgeNodeState], 
-        carbon_data: Dict[str, CarbonData]
+        carbon_data: Dict[str, CarbonData],
+        weights: tuple[float, float, float] = (0.6, 0.2, 0.2),
     ) -> Optional[str]:
         logger.info(f"Attempting spatial shift for job {job.job_id}")
         
@@ -66,7 +67,8 @@ class SpatialShifter:
             
             norm_cost = (node.cost_per_gpu_hour - cost_min) / (cost_max - cost_min + epsilon)
             
-            score = 0.6 * norm_c + 0.2 * norm_l + 0.2 * norm_cost
+            w_c, w_l, w_k = weights
+            score = w_c * norm_c + w_l * norm_l + w_k * norm_cost
             rankings.append({"node_id": node.node_id, "score": score, "carbon": node.carbon_intensity})
             
             if score < min_score:
